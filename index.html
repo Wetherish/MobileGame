@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Virus Protocol</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Virus Protocol</h1>
+    <section id="main-menu" aria-label="Main menu">
+      <p class="menu-record" id="menu-record"></p>
+      <button id="continue-run" class="upgrade" type="button" hidden>Continue Run</button>
+      <button id="new-run" class="upgrade" type="button">Start Run</button>
+      <section id="starting-protocols" hidden aria-labelledby="protocol-title">
+        <h2 id="protocol-title">Select a starting protocol</h2>
+        <p id="replace-checkpoint" hidden>Starting a new run replaces your saved run.</p>
+        <button class="upgrade" type="button" data-protocol="damage">Assault · Core 1 starts with +1 damage</button>
+        <button class="upgrade" type="button" data-protocol="range">Scanner · All Cores gain +16 range</button>
+        <button class="upgrade" type="button" data-protocol="shield">Guard · Start with a 15 HP shield for wave 1</button>
+      </section>
+      </section>
+    <p id="save-status" role="status" hidden></p>
+    <div id="run-screen" hidden>
+    <div class="hud">
+      <span>Wave <strong id="wave">1</strong></span>
+      <span id="cpu-status">CPU <strong id="health">100 / 100</strong> HP<span id="critical-health" hidden> · Critical</span></span>
+      <span>DATA <strong id="data">0</strong></span>
+    </div>
+    <div class="run-controls">
+      <button id="pause" type="button" aria-pressed="false">Pause</button>
+      <button id="speed" type="button" aria-label="Speed 1×. Activate to change speed" disabled>1×</button>
+      <details class="run-stats">
+        <summary>Stats</summary>
+        <div><span>Remaining <strong id="remaining">5</strong></span>
+          <span>Eliminated <strong id="kills">0</strong></span>
+          <span id="shield-status" hidden></span>
+          <span id="leak-count"></span><span id="coverage-stat"></span><span id="bonus-schedule"></span><span id="active-bonuses"></span></div>
+      </details>
+    </div>
+    <div class="arena">
+      <canvas width="360" height="480" aria-label="Antivirus combat arena"></canvas>
+      <div id="boss-status" class="boss-status" hidden>
+        <label for="boss-health" id="boss-label"></label>
+        <div class="boss-meter">
+          <progress id="boss-health" max="1" value="1"></progress>
+          <span class="boss-threshold" title="Phase threshold at 50% HP" aria-hidden="true"></span>
+        </div>
+        <p id="boss-cue" role="status"></p>
+      </div>
+      <div id="boss-intro" hidden>
+        <span id="boss-silhouette" aria-hidden="true"></span>
+        <strong id="boss-intro-name" role="status"></strong>
+        <button id="skip-boss-intro" type="button" hidden>Skip Entrance</button>
+      </div>
+      <p id="boss-bounty" role="status" hidden></p>
+      <div id="pause-panel" hidden>
+        <strong>Paused</strong><span id="pause-payout"></span>
+        <button id="resume-run" type="button">Resume</button>
+      </div>
+      <div id="game-over" hidden>
+        <div class="run-summary">
+          <div role="status">
+            <h2 id="results-title" tabindex="-1">CPU destroyed</h2>
+            <p id="run-result"></p>
+            <p id="run-protocol"></p>
+            <p id="run-record"></p>
+            <p id="run-payout"></p>
+            <p id="affordable-permanent" hidden></p>
+            <p id="defense-result"></p><p id="run-stats"></p><p id="core-results"></p>
+          </div>
+          <section id="permanent-shop" aria-labelledby="permanent-title">
+              <h3 id="permanent-title">Permanent Upgrades <small>· Next run</small></h3>
+              <p id="system-balance" role="status"></p>
+              <p id="permanent-confirmation" role="status" hidden></p>
+              <button id="additional-ram" class="upgrade" type="button" disabled>
+                <strong>Additional RAM</strong><span id="additional-ram-detail"></span>
+              </button>
+              <button id="improved-processor" class="upgrade" type="button" disabled>
+                <strong>Improved Processor</strong><span id="improved-processor-detail"></span>
+              </button>
+              <button id="data-cache" class="upgrade" type="button" disabled>
+                <strong>Data Cache</strong><span id="data-cache-detail"></span>
+              </button>
+              <button id="spare-core" class="upgrade" type="button" disabled>
+                <strong>Spare Core</strong><span id="spare-core-detail"></span>
+              </button>
+            </section>
+                <button id="practice" class="upgrade" type="button">Replay Last Wave Plan</button><button id="restart" class="upgrade" type="button"><strong>Run Again</strong></button>
+                <button id="change-protocol" class="upgrade" type="button">Choose a Different Protocol</button>
+                <button id="return-menu" class="upgrade" type="button">Main Menu</button>
+              </div>
+            </div>
+            <dialog id="run-choices" aria-labelledby="choice-title">
+              <p class="reward-label">PROTOCOL UNLOCKED</p>
+              <h2 id="choice-title">Choose a run bonus</h2>
+              <div id="choice-buttons"></div>
+            </dialog>
+            <p id="route-status" role="status" hidden></p>
+          </div>
+    <button id="next-wave" class="upgrade" type="button" hidden>
+      <strong id="next-wave-title">Next Wave</strong>
+      <span id="wave-reward"></span>
+      <span id="wave-preview"></span><span id="route-requirement"></span>
+    </button>
+          <section id="route-controls" aria-label="Selected Core route" hidden>
+            <div class="core-selector">
+              <strong id="selected-core"></strong>
+              <button id="undo-route" type="button">Undo</button>
+              <button id="cancel-route" type="button" hidden>Cancel Stroke</button>
+            </div>
+            <details id="route-options"><summary>Edit route</summary>
+            <div class="core-selector">
+              <label for="target-mode">Core Type</label>
+              <select id="target-mode"><option value="pulse">Pulse</option><option value="interceptor">Interceptor</option><option value="sentry">Sentry</option></select>
+            </div>
+            <div class="core-selector">
+              <button id="toggle-route-preview" type="button" aria-pressed="true">Route Preview</button>
+              <button id="reverse-route" type="button">Reverse Direction</button><button id="move-start" type="button">Move Start</button><button id="reset-route" type="button">Clear Route</button>
+            </div>
+            <p id="previous-core"></p><p id="route-time" hidden></p><p id="core-type-detail"></p></details>
+          </section>
+    <details id="wave-review" hidden><summary id="review-title"></summary><p id="lane-breakdown"></p><p id="lane-advice"></p></details><button id="save-menu" class="upgrade" type="button" hidden>Save and Return to Menu</button>
+    <details id="run-shop">
+      <summary id="shop-summary">Shop</summary>
+      <div class="shop-tabs" role="group" aria-label="Shop categories">
+        <button type="button" data-shop="core-shop" aria-controls="core-shop" aria-pressed="true">Firepower</button>
+        <button type="button" data-shop="fleet-shop" aria-controls="fleet-shop" aria-pressed="false">Control</button>
+        <button type="button" data-shop="weapons-shop" aria-controls="weapons-shop" aria-pressed="false">CPU</button>
+      </div>
+      <label for="fleet-quantity">Repeatable Stats</label>
+      <select id="fleet-quantity"><option value="1">Buy 1</option><option value="5">Buy 5</option></select>
+      <section id="core-shop" aria-label="Firepower">
+        <button id="processing-power" class="upgrade compact-upgrade" type="button" disabled><strong>Damage</strong><span id="processing-power-detail"></span><b class="stat-price"></b></button>
+        <button id="extended-range" class="upgrade compact-upgrade" type="button" disabled><strong>Range</strong><span id="extended-range-detail"></span><b class="stat-price"></b></button>
+        <button id="overclock" class="upgrade compact-upgrade" type="button" disabled><strong>Fire Rate</strong><span id="overclock-detail"></span><b class="stat-price"></b></button>
+        <button id="projectile-speed" class="upgrade compact-upgrade" type="button" disabled><strong>Projectile Speed</strong><span id="projectile-speed-detail"></span><b class="stat-price"></b></button>
+        <details id="special-weapons"><summary id="special-summary">Special Weapons</summary>
+          <button id="emp" class="upgrade compact-upgrade" type="button" disabled><strong>EMP Pulse</strong><span id="emp-detail"></span></button>
+          <button id="laser" class="upgrade compact-upgrade" type="button" disabled><strong>Firewall Laser</strong><span id="laser-detail"></span></button>
+        </details>
+        <details id="legacy-loadout" hidden><summary>Installed Legacy Weapons</summary>
+          <button id="chain" class="upgrade compact-upgrade" type="button" disabled><strong>Chain Lightning</strong><span id="chain-detail"></span></button>
+          <button id="bomb" class="upgrade compact-upgrade" type="button" disabled><strong>Data Bomb</strong><span id="bomb-detail"></span></button>
+        </details>
+      </section>
+      <section id="fleet-shop" aria-label="Control" hidden>
+        <button id="buy-core" class="upgrade compact-upgrade" type="button" disabled><strong>Buy Core</strong><span id="buy-core-detail"></span></button>
+        <button id="arc-width" class="upgrade compact-upgrade" type="button" disabled><strong>Arc Width</strong><span id="arc-width-detail"></span><b class="stat-price"></b></button>
+        <button id="tracking" class="upgrade compact-upgrade" type="button" disabled><strong>Tracking</strong><span id="tracking-detail"></span><b class="stat-price"></b></button>
+        <button id="patrol-speed" class="upgrade compact-upgrade" type="button" disabled><strong>Patrol Speed</strong><span id="patrol-speed-detail"></span><b class="stat-price"></b></button>
+        <details id="maxed-control" hidden><summary>Maxed</summary></details>
+      </section>
+      <section id="weapons-shop" aria-label="CPU" hidden>
+        <button id="hull-plating" class="upgrade compact-upgrade" type="button" disabled><strong>Hull Plating</strong><span id="hull-plating-detail"></span><b class="stat-price"></b></button>
+        <button id="shield" class="upgrade compact-upgrade" type="button" disabled><strong>Energy Shield</strong><span id="shield-detail"></span></button>
+        <button id="shield-capacity" class="upgrade compact-upgrade" type="button" disabled><strong>Shield Capacity</strong><span id="shield-capacity-detail"></span><b class="stat-price"></b></button>
+      </section>
+    </details>
+    </div>
+    <details class="audio-settings">
+      <summary>Settings</summary>
+      <label for="music-volume">Music</label><input id="music-volume" type="range" min="0" max="100" value="0">
+      <label for="effects-volume">Effects</label><input id="effects-volume" type="range" min="0" max="100" value="0">
+      <button id="preview-sound" type="button">Preview Sound</button>
+      <label for="combat-text">Combat Text</label>
+      <select id="combat-text"><option value="all">All</option><option value="key">Key hits</option><option value="off">Off</option></select>
+      <label class="visual-setting"><input id="visual-effects" type="checkbox" checked> Reward Animations</label>
+      <label for="palette-mode">Arcade Palette</label>
+      <select id="palette-mode"><option value="off">Off</option><option value="static">Static</option><option value="cycle">Cycle</option></select>
+      <div id="palette-preview" aria-label="Arcade color preview"></div>
+    </details>
+  </main>
+</body>
+</html>
