@@ -1,7 +1,7 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const root=path.resolve(__dirname,'../dist'), port=Number(process.env.PORT||4173);
-const files=new Set(fs.readdirSync(root));
+const root=path.resolve(__dirname,'..'), port=Number(process.env.PORT||4173);
+const files=new Set(fs.readdirSync(root,{withFileTypes:true}).filter(entry=>entry.isFile()&&/\.(html|css|js)$/.test(entry.name)).map(entry=>entry.name));
 const lan=process.argv.includes('--lan'),host=lan?'0.0.0.0':'127.0.0.1';
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
 http.createServer((req,res)=>{

@@ -1,9 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict');
-require('../dist/content.js');
-require('../dist/relics.js');
-require('../dist/pressure.js');
-require('../dist/sim.js');
+require('../content.js');
+require('../relics.js');
+require('../pressure.js');
+require('../sim.js');
 const V=globalThis.VP;
 const triggers=V.relics.cards.filter(card=>card.kind==='trigger');
 const payloads=V.relics.cards.filter(card=>card.kind==='payload');

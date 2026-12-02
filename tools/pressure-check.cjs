@@ -1,9 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict');
-require('../dist/content.js');
-require('../dist/relics.js');
-require('../dist/pressure.js');
-require('../dist/sim.js');
+require('../content.js');
+require('../relics.js');
+require('../pressure.js');
+require('../sim.js');
 const V=globalThis.VP;
 const run=V.start(V.newMeta(),0,0);
 run.status='combat';

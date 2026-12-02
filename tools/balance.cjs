@@ -1,11 +1,11 @@
 // Run from any directory with Node 20+. No rendering or substitute combat rules.
 'use strict';
 const assert = require('node:assert/strict');
-require('../dist/content.js');
-require('../dist/relics.js');
-require('../dist/pressure.js');
-require('../dist/sim.js');
-require('../dist/operations.js');
+require('../content.js');
+require('../relics.js');
+require('../pressure.js');
+require('../sim.js');
+require('../operations.js');
 const V = globalThis.VP;
 const DT = 1 / 30;
 const SEEDS = [19, 503, 2029];
@@ -213,7 +213,7 @@ function offlineCheck() {
   let now = 0;
   const shell = { window: {}, VP: V, matchMedia: () => ({ matches: false }), Date: { now: () => now },
     localStorage: { getItem: key => entries.get(key), setItem: (key, value) => entries.set(key, value) } };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../dist/storage.js'), 'utf8'), shell);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../storage.js'), 'utf8'), shell);
   const store = shell.window.Save;
   const profile = store.fresh();
   now = 12 * 3600000;

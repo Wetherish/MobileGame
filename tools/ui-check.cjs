@@ -27,7 +27,7 @@ async function main(){
  const {targetId}=await cmd('Target.createTarget',{url:'about:blank'});session=(await cmd('Target.attachToTarget',{targetId,flatten:true})).sessionId;
  await cmd('Runtime.enable');await cmd('Page.enable');await cmd('Emulation.setTouchEmulationEnabled',{enabled:true});
  await cmd('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{let f,now=performance.now();window.requestAnimationFrame=cb=>{f=cb;return 1};Object.defineProperty(crypto,'getRandomValues',{value:a=>{a[0]=0;return a}});window.testFrames=n=>{for(let i=0;i<n;i++){now=Math.max(now,performance.now())+100;f?.(now)}};})()`});
- const url=pathToFileURL(path.join(base,'dist/index.html')).href;await cmd('Page.navigate',{url});await wait(400);await js('testFrames(2)');await size(402,874);await shot('planning-402');
+ const url=pathToFileURL(path.join(base,'index.html')).href;await cmd('Page.navigate',{url});await wait(400);await js('testFrames(2)');await size(402,874);await shot('planning-402');
  assert.ok(await js('market.getBoundingClientRect().top > arena.getBoundingClientRect().bottom && launch.getBoundingClientRect().bottom < innerHeight'));
  await size(390,844);await shot('planning-390');
  await size(320,640);await js("document.documentElement.style.fontSize='20px';testFrames(3)");await size(320,640);await shot('large-text-320');await js("document.documentElement.style.fontSize=''");await size(390,844);
